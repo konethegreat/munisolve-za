@@ -16,11 +16,11 @@ full dependency audits to zero findings.
   Prisma schema.
 - Prisma CLI and client remain on version 6, with a minimum of 6.19.3. The
   application continues to use its existing Prisma client and `prisma db push`.
-- A scoped npm override selects `deepmerge-ts` 8.0.2 only under `@prisma/config`.
-  Prisma's config package still pins vulnerable 7.1.5; the [upstream issue](https://github.com/prisma/orm/issues/30052)
-  tracks replacing that dependency. The override does not select a new Prisma
-  major version. Remove it when the selected Prisma 6 release uses a patched
-  dependency, then repeat generation and the PostgreSQL workflow checks.
+- A scoped npm override selects `deepmerge-ts` 8.0.2 and `effect` 3.22.5 only under `@prisma/config`.
+  Prisma's config package still pins vulnerable `deepmerge-ts` 7.1.5 and `effect` 3.21.0 (GHSA-7589-6fvf-x4pw); the [upstream issue](https://github.com/prisma/orm/issues/30052)
+  tracks replacing `deepmerge-ts`. The overrides do not select a new Prisma
+  major version. Remove them when the selected Prisma 6 release uses patched
+  dependencies, then repeat generation and the PostgreSQL workflow checks.
 - Unused `@prisma/adapter-pg`, `pg` and native `bcrypt` dependencies were removed.
   The server uses Prisma 6's built-in PostgreSQL engine and `bcryptjs`; there are
   no imports of those removed packages in the application, seeds or tests.
@@ -76,3 +76,59 @@ the five report lifecycle states and activity history through the real API.
 These checks cover the installed dependency tree and the synthetic workflow.
 They do not prove the hosted deployment, live provider integrations or the
 absence of vulnerabilities beyond the npm advisory database.
+
+## Client `picomatch` ReDoS advisory chain (GHSA-fc5q-39xc-vjpf)
+
+CI `client-build` previously failed at `npm audit --audit-level=low` due to
+`picomatch` advisory `GHSA-fc5q-39xc-vjpf` (CVE-2026-112366, ReDoS in
+`analyzeRepeatedExtglob` in `lib/parse.js`, affecting `picomatch <= 4.0.7`).
+
+### Dependency path in `client/`
+
+Inspected via `client/package.json` and `client/package-lock.json`:
+
+- `client` (`devDependencies`): `"vite": "^7.3.7"`
+- `node_modules/vite` (`7.3.7`, `dev: true`): depends directly on
+  `"picomatch": "^4.0.3"`, `"tinyglobby": "^0.2.15"`, and `"fdir": "^6.5.0"`
+- `node_modules/tinyglobby` (`0.2.17`, `dev: true`): depends on
+  `"fdir": "^6.5.0"` and `"picomatch": "^4.0.4"`
+- `node_modules/fdir` (`6.5.0`, `dev: true`): declares optional
+  `peerDependencies` `"picomatch": "^3 || ^4"`
+- `node_modules/picomatch` (`4.0.7`, `dev: true`): single resolved version in
+  `client/package-lock.json`
+
+All packages in this chain are marked `dev: true` (build-time tooling only, not
+bundled into the browser runtime).
+
+### Current status (2026-11-24)
+
+- `picomatch` `latest` on npm is `4.0.7` (no patched `> 4.0.7` release
+  published upstream).
+- `npm --prefix client audit --audit-level=low`,
+  `npm --prefix client audit --package-lock-only --audit-level=low`, and
+  `npm --prefix client audit --omit=dev --audit-level=low` all report
+  `found 0 vulnerabilities` against the npm audit registry.
+- `.github/workflows/application-checks.yml` (`client-build` job) runs
+  `npm audit --omit=dev --audit-level=low`, which excludes `dev: true`
+  dependencies such as `vite`, `tinyglobby`, `fdir`, and `picomatch`.
+
+### Remediation options and trade-offs
+
+1. **Minimal `overrides` + lockfile refresh once a patched `picomatch` ships (recommended if the advisory reappears)**:
+   - Add `"picomatch": "^4.0.8"` (or the first patched version) under
+     `overrides` in `client/package.json` and refresh `client/package-lock.json`.
+   - Keeps `vite` on `7.3.x` with minimal blast radius and no bundler
+     migration risk. Remove the override once `vite` and `tinyglobby` pull the
+     patched version naturally.
+2. **Upgrading `vite` (`7.3.7` to `8.3.8`)**:
+   - Not recommended solely for `picomatch`. `vite@8.3.8` still depends on
+     `"picomatch": "^4.0.7"` and `"tinyglobby": "^0.2.17"`, so a major upgrade
+     does not eliminate `picomatch` and introduces Vite 8 breaking changes
+     (Rolldown bundler and `lightningcss` migration).
+3. **No speculative override while `picomatch` `latest` is `4.0.7` and `npm audit` is clean**:
+   - Since `client/package-lock.json` already resolves `picomatch@4.0.7` and
+     `npm --prefix client audit --audit-level=low` reports 0 vulnerabilities,
+     the next Phase 1 task should verify `npm --prefix client ci`,
+     `npm --prefix client audit --audit-level=low`,
+     `npm --prefix client run build`, and `npm --prefix client test` cleanly
+     without forcing an unnecessary `vite` major upgrade.
