@@ -76,3 +76,56 @@ the five report lifecycle states and activity history through the real API.
 These checks cover the installed dependency tree and the synthetic workflow.
 They do not prove the hosted deployment, live provider integrations or the
 absence of vulnerabilities beyond the npm advisory database.
+
+## Client `picomatch` ReDoS advisory chain (`fdir` -> `tinyglobby` -> `vite`)
+
+In GitHub Actions run `44141150052` (2026-11-17), the `client-build` job failed at
+`npm audit --audit-level=low` with 4 high-severity findings for
+[GHSA-fc5q-39xc-vjpf](https://github.com/advisories/GHSA-fc5q-39xc-vjpf)
+(`picomatch vulnerable to ReDoS through single-branch repeated extglobs`).
+
+### Dependency path in `client/`
+
+`client/package.json` declares `vite` (`^7.3.7`) in `devDependencies`. In
+`client/package-lock.json`, the transitive chain resolves to a single hoisted
+`picomatch` instance:
+
+- `vite@7.3.7` (`dev`) depends on `fdir` (`^6.5.0`), `tinyglobby` (`^0.2.15`),
+  and `picomatch` (`^4.0.3`).
+- `tinyglobby@0.2.17` (`dev`) depends on `fdir` (`^6.5.0`) and `picomatch`
+  (`^4.0.4`).
+- `fdir@6.5.0` (`dev`) declares `peerDependencies` on `picomatch` (`^3 || ^4`).
+- `picomatch@4.0.7` (`dev`) is the hoisted version in `client/package-lock.json`.
+
+During the 2026-11-17 CI run, the advisory matched `picomatch *` with no patched
+version published yet, so `npm audit fix --force` proposed a breaking downgrade
+to `vite@6.2.7`. As of 2026-11-24, `picomatch@4.0.7`, `tinyglobby@0.2.17`, and
+`fdir@6.5.0` are all at their latest npm releases, and
+`npm --prefix client audit --audit-level=low` (as well as `--package-lock-only`
+and `--omit=dev`) reports 0 vulnerabilities against the current lockfile.
+
+### Remediation options and compatibility risks
+
+1. **Keep `vite@7.3.7` and verify the existing lockfile (recommended)**:
+   Because `client/package-lock.json` already pins `picomatch@4.0.7` and
+   `npm audit --audit-level=low` now returns 0 findings, the next task can
+   verify `npm --prefix client ci`, `npm --prefix client audit --audit-level=low`,
+   `npm --prefix client run build`, and `npm --prefix client test` without
+   changing major bundler versions. Compatibility risk is minimal.
+2. **Apply a `picomatch` entry in `client/package.json` `overrides`**:
+   If a future advisory requires a newer `4.x` patch (for example `>=4.0.8`),
+   add `"picomatch": "^4.0.7"` (or the patched `4.x` floor) to the existing
+   `overrides` block in `client/package.json` (alongside `minimatch` and
+   `zod`) and refresh `client/package-lock.json`. Compatibility risk is low as
+   long as the override stays within `4.x` (matching `vite`, `tinyglobby`, and
+   `fdir` ranges). Remove the override once upstream ranges adopt the patched
+   floor.
+3. **Upgrade `vite` to `8.x` (currently `8.3.8`)**:
+   `vite@8.3.8` depends directly on `picomatch@^4.0.7` and `tinyglobby@^0.2.17`,
+   but switches the bundler from Rollup/esbuild to `rolldown` (`~1.2.18`) and
+   `lightningcss` (`^1.33.0`). Compatibility risk is high (requires validating
+   `@vitejs/plugin-react`, `vite.config.js`, and CSS/build behavior) and is
+   unnecessary for resolving `picomatch`.
+4. **Downgrade `vite` to `6.2.7` (`npm audit fix --force`, not recommended)**:
+   A breaking major downgrade that conflicts with `@vitejs/plugin-react@^5.1.1`
+   and reintroduces older Vite 6 issues.
