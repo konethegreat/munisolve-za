@@ -7,6 +7,7 @@ import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import WeatherBadge from '../components/WeatherBadge';
 import { useAuth } from '../hooks/useAuth';
+import { resolveCollectionResponse, shouldLazyLoadTab } from './adminState';
 
 const REPORT_STATUS_OPTIONS = [
   { value: 'PENDING', label: 'Pending' },
@@ -88,7 +89,7 @@ export default function Admin() {
 
   const [reports, setReports] = useState([]);
   const [reportsCount, setReportsCount] = useState(0);
-  const [reportsLoading, setReportsLoading] = useState(false);
+  const [reportsLoading, setReportsLoading] = useState(true);
   const [reportsError, setReportsError] = useState('');
   const [reportSearch, setReportSearch] = useState('');
   const [reportStatusFilter, setReportStatusFilter] = useState('ALL'); // ALL | PENDING | IN_PROGRESS | RESOLVED
@@ -106,11 +107,12 @@ export default function Admin() {
       setReportsError('');
       setReportsLoading(true);
       const { data } = await api.get('/admin/reports');
-      if (data?.success) {
-        setReports(Array.isArray(data.data) ? data.data : []);
-        setReportsCount(typeof data.count === 'number' ? data.count : (data.data?.length ?? 0));
+      const result = resolveCollectionResponse(data, 'Failed to load reports.');
+      if (result.ok) {
+        setReports(result.items);
+        setReportsCount(result.count);
       } else {
-        setReportsError(data?.message || 'Failed to load reports.');
+        setReportsError(result.error);
       }
     } catch (err) {
       setReportsError(
@@ -126,11 +128,12 @@ export default function Admin() {
       setUsersError('');
       setUsersLoading(true);
       const { data } = await api.get('/admin/users');
-      if (data?.success) {
-        setUsers(Array.isArray(data.data) ? data.data : []);
-        setUsersCount(typeof data.count === 'number' ? data.count : (data.data?.length ?? 0));
+      const result = resolveCollectionResponse(data, 'Failed to load users.');
+      if (result.ok) {
+        setUsers(result.items);
+        setUsersCount(result.count);
       } else {
-        setUsersError(data?.message || 'Failed to load users.');
+        setUsersError(result.error);
       }
     } catch (err) {
       setUsersError(
@@ -142,18 +145,51 @@ export default function Admin() {
   };
 
   useEffect(() => {
-    // Load current tab data on first render
-    if (activeTab === 'REPORTS') fetchReports();
-    if (activeTab === 'USERS') fetchUsers();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    let cancelled = false;
+
+    api.get('/admin/reports')
+      .then(({ data }) => {
+        if (cancelled) return;
+        const result = resolveCollectionResponse(data, 'Failed to load reports.');
+        if (result.ok) {
+          setReports(result.items);
+          setReportsCount(result.count);
+        } else {
+          setReportsError(result.error);
+        }
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        setReportsError(
+          normalizeApiError(err, 'Failed to load reports. Please try again.').message,
+        );
+      })
+      .finally(() => {
+        if (!cancelled) setReportsLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
-  useEffect(() => {
-    // Lazy load when switching tabs
-    if (activeTab === 'REPORTS' && reports.length === 0 && !reportsLoading && !reportsError) fetchReports();
-    if (activeTab === 'USERS' && users.length === 0 && !usersLoading && !usersError) fetchUsers();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeTab]);
+  const handleTabChange = (nextTab) => {
+    setActiveTab(nextTab);
+    if (nextTab === 'REPORTS' && shouldLazyLoadTab({
+      itemsLength: reports.length,
+      loading: reportsLoading,
+      error: reportsError,
+    })) {
+      fetchReports();
+    }
+    if (nextTab === 'USERS' && shouldLazyLoadTab({
+      itemsLength: users.length,
+      loading: usersLoading,
+      error: usersError,
+    })) {
+      fetchUsers();
+    }
+  };
 
   const reportStats = useMemo(() => {
     const total = reports.length;
@@ -271,7 +307,7 @@ export default function Admin() {
             <div className="flex items-center gap-2 bg-white border border-slate-100 rounded-xl p-1 shadow-sm">
               <button
                 type="button"
-                onClick={() => setActiveTab('REPORTS')}
+                onClick={() => handleTabChange('REPORTS')}
                 className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors ${
                   activeTab === 'REPORTS'
                     ? 'bg-[#0d3b5c] text-white'
@@ -282,7 +318,7 @@ export default function Admin() {
               </button>
               <button
                 type="button"
-                onClick={() => setActiveTab('USERS')}
+                onClick={() => handleTabChange('USERS')}
                 className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors ${
                   activeTab === 'USERS'
                     ? 'bg-[#0d3b5c] text-white'

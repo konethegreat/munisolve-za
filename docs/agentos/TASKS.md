@@ -5,7 +5,7 @@
 - [x] Resolve `client/` `npm audit --audit-level=low` failures (upgrade `vite` or apply a minimal lockfile/override fix) and verify `npm --prefix client run build` and `npm --prefix client test` pass
 
 ## Phase 2: Client Lint Modernization and Hooks Refactor
-- [ ] Refactor synchronous `setState` in effects in `client/src/components/SiyandaChat.jsx` and `client/src/pages/Admin.jsx`
+- [x] Refactor synchronous `setState` in effects in `client/src/components/SiyandaChat.jsx` and `client/src/pages/Admin.jsx`
 - [ ] Refactor synchronous `setState` in effects in `client/src/pages/ReportFault.jsx` and `client/src/pages/VerifyEmail.jsx`
 - [ ] Fix function access before declaration diagnostics in `client/src/pages/Dashboard.jsx` and `client/src/pages/MapPage.jsx`
 - [ ] Upgrade `eslint` and `@eslint/js` to a supported release, unpin `eslint-plugin-react-hooks` from `7.0.1`, update `docs/DEPENDENCIES.md`, and close issue #8

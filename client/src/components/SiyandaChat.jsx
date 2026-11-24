@@ -4,6 +4,7 @@
 // Conversational AI assistant for report support
 import { useState, useRef, useEffect } from 'react';
 import api from '../api/axios';
+import { createInitialMessages, getInitialUnreadCount } from './siyandaChatState';
 
 // Siyanda avatar - simple SVG icon
 const SiyandaAvatar = () => (
@@ -75,25 +76,13 @@ const QUICK_REPLIES = [
 // MAIN CHAT COMPONENT
 // ==========================================
 export default function SiyandaChat({ report, initialMessage }) {
-  const [messages, setMessages] = useState([]);
+  const [messages, setMessages] = useState(() => createInitialMessages(initialMessage));
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState(false);
-  const [unread, setUnread] = useState(0);
+  const [unread, setUnread] = useState(() => getInitialUnreadCount(initialMessage));
   const bottomRef = useRef(null);
   const inputRef = useRef(null);
-
-  // Load initial AI response if provided
-  useEffect(() => {
-    if (initialMessage) {
-      setMessages([{
-        role: 'assistant',
-        content: initialMessage,
-        timestamp: new Date().toISOString(),
-      }]);
-      if (!open) setUnread(1);
-    }
-  }, [initialMessage, open]);
 
   // Scroll to bottom on new message
   useEffect(() => {
@@ -102,11 +91,15 @@ export default function SiyandaChat({ report, initialMessage }) {
 
   // Focus input when opened
   useEffect(() => {
-    if (open) {
-      setUnread(0);
-      setTimeout(() => inputRef.current?.focus(), 100);
-    }
+    if (!open) return undefined;
+    const timerId = setTimeout(() => inputRef.current?.focus(), 100);
+    return () => clearTimeout(timerId);
   }, [open]);
+
+  const handleOpen = () => {
+    setOpen(true);
+    setUnread(0);
+  };
 
   const sendMessage = async (text) => {
     const messageText = text || input.trim();
@@ -168,7 +161,7 @@ export default function SiyandaChat({ report, initialMessage }) {
       {/* FLOATING CHAT BUTTON */}
       {/* ================================ */}
       <button
-        onClick={() => setOpen(true)}
+        onClick={handleOpen}
         className={`flex items-center gap-3 bg-linear-to-br from-[#1a5f3c] to-[#0d3b5c] 
           text-white px-4 py-2.5 rounded-full shadow-lg hover:shadow-xl 
           transition-all duration-200 hover:scale-105 text-sm font-medium`}
