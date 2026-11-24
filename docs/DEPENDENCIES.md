@@ -17,10 +17,7 @@ full dependency audits to zero findings.
 - Prisma CLI and client remain on version 6, with a minimum of 6.19.3. The
   application continues to use its existing Prisma client and `prisma db push`.
 - A scoped npm override selects `deepmerge-ts` 8.0.2 and `effect` 3.22.5 only under `@prisma/config`.
-  Prisma's config package still pins vulnerable `deepmerge-ts` 7.1.5 and `effect` 3.21.0 (GHSA-7589-6fvf-x4pw); the [upstream issue](https://github.com/prisma/orm/issues/30052)
-  tracks replacing `deepmerge-ts`. The overrides do not select a new Prisma
-  major version. Remove them when the selected Prisma 6 release uses patched
-  dependencies, then repeat generation and the PostgreSQL workflow checks.
+  Prisma's config package still pins vulnerable `deepmerge-ts` 7.1.5 (tracked in [upstream issue 30052](https://github.com/prisma/orm/issues/30052)) and `effect` `<=3.22.0` (ReDoS advisory [GHSA-7589-6fvf-x4pw](https://github.com/advisories/GHSA-7589-6fvf-x4pw)). The overrides do not select a new Prisma major version. Remove them when the selected Prisma 6 release uses patched dependencies, then repeat generation and the PostgreSQL workflow checks.
 - Unused `@prisma/adapter-pg`, `pg` and native `bcrypt` dependencies were removed.
   The server uses Prisma 6's built-in PostgreSQL engine and `bcryptjs`; there are
   no imports of those removed packages in the application, seeds or tests.
