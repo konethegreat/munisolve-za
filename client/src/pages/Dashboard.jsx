@@ -1,7 +1,7 @@
 // ==========================================
 // DASHBOARD PAGE - FULLY FUNCTIONAL
 // ==========================================
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { FileText, Clock, Wrench, CheckCircle2, Plus, LogOut, RefreshCw, ShieldAlert, X } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
@@ -13,6 +13,11 @@ import Footer from '../components/Footer';
 import ReportCard from '../components/ReportCard';
 import IncidentMap from '../components/IncidentMap';
 import AnimatedCounter from '../components/AnimatedCounter';
+import {
+  computeReportStats,
+  extractReportsPayload,
+  filterReportsByStatus,
+} from './dashboardState';
 
 // ==========================================
 // MAIN DASHBOARD COMPONENT
@@ -27,13 +32,14 @@ export default function Dashboard() {
   const [error, setError] = useState('');
   const [activeTab, setActiveTab] = useState('ALL');
 
-  const fetchReports = useCallback(async () => {
+  const fetchReports = async () => {
     try {
       setLoading(true);
       setError('');
       const { data } = await api.get('/reports');
-      if (data.success) {
-        setReports(data.data);
+      const nextReports = extractReportsPayload(data);
+      if (nextReports) {
+        setReports(nextReports);
       }
     } catch (err) {
       const apiError = normalizeApiError(err, 'Failed to load reports. Please refresh.');
@@ -42,12 +48,35 @@ export default function Dashboard() {
     } finally {
       setLoading(false);
     }
-  }, [toast]);
+  };
 
-  // Fetch reports on mount
+  // Fetch reports on mount without synchronous setState inside the effect body.
   useEffect(() => {
-    fetchReports();
-  }, [fetchReports]);
+    let cancelled = false;
+
+    api
+      .get('/reports')
+      .then(({ data }) => {
+        if (cancelled) return;
+        const nextReports = extractReportsPayload(data);
+        if (nextReports) {
+          setReports(nextReports);
+        }
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        const apiError = normalizeApiError(err, 'Failed to load reports. Please refresh.');
+        setError(apiError.message);
+        toast.error(apiError);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [toast]);
 
   // Remove deleted report from state
   const handleDelete = (deletedId) => {
@@ -63,19 +92,12 @@ export default function Dashboard() {
   // ==========================================
   // STATS CALCULATION
   // ==========================================
-  const stats = {
-    total:      reports.length,
-    pending:    reports.filter((r) => r.status === 'PENDING').length,
-    inProgress: reports.filter((r) => r.status === 'IN_PROGRESS').length,
-    resolved:   reports.filter((r) => r.status === 'RESOLVED').length,
-  };
+  const stats = computeReportStats(reports);
 
   // ==========================================
   // FILTERED REPORTS
   // ==========================================
-  const filteredReports = activeTab === 'ALL'
-    ? reports
-    : reports.filter((r) => r.status === activeTab);
+  const filteredReports = filterReportsByStatus(reports, activeTab);
 
   // ==========================================
   // TABS CONFIG
