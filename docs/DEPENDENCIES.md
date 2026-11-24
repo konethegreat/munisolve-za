@@ -7,8 +7,9 @@ full dependency audits to zero findings.
 
 ## Changes that need context
 
-- Node.js 22.12 or later is declared in both manifests, matching the documented
-  runtime and the Node 22 CI jobs.
+- Node.js 22.12 or later is declared in `server/package.json` and 22.13 or later
+  is declared in `client/package.json` (matching `eslint@10.15.0`'s
+  `^20.19.0 || ^22.13.0 || >=24` engine requirement and the Node 22 CI jobs).
 - `npm run dev` in the server uses `tsx watch src/server.ts`. Removing nodemon
   removes its chokidar/braces dependency chain. The [braces advisory](https://github.com/advisories/GHSA-vfj7-8cjw-p6xm)
   lists no patched version. `tsx watch` restarts the process when imported
@@ -23,12 +24,11 @@ full dependency audits to zero findings.
   no imports of those removed packages in the application, seeds or tests.
 - Other dependencies were refreshed within the existing manifest version
   ranges. Both lockfiles are committed so `npm ci` reproduces the selection.
-- The React Hooks lint plugin stays at the existing 7.0.1 release, now pinned.
-  Its 7.1.1 update adds diagnostics on existing effect patterns in six components;
-  that component refactor is separate from this dependency security change.
-  The existing lint rules remain enabled, and the refreshed dependency tree for
-  7.0.1 has no npm audit findings. ESLint 9 remains in use and emits an upstream
-  end-of-support warning; an ESLint 10 migration is a subsequent tooling task.
+- `eslint` (`^10.15.0`) and `@eslint/js` (`^10.0.1`) are upgraded to ESLint 10,
+  removing the upstream ESLint 9 end-of-support warning, and
+  `eslint-plugin-react-hooks` is unpinned from `7.0.1` to `^7.1.1`. All Hooks
+  and ESLint 10 diagnostics across the client components are resolved with the
+  existing lint rules enabled and zero npm audit findings.
 
 ## Recorded local checks
 
@@ -45,9 +45,9 @@ The refresh was checked on Windows with Node.js 26.8.1. CI uses Node.js 22.
 | Client lint and production build | Passed |
 | Manual browser check | Login, synthetic submission, detail timeline, admin closure and users table passed |
 
-The client build still warns about its main bundle exceeding 500 kB. The Hooks
-lint refactor, ESLint support migration and bundle splitting are recorded as
-follow-up work rather than silently relaxing the existing checks.
+The client build still warns about its main bundle exceeding 500 kB. Bundle
+splitting is recorded as follow-up work rather than silently relaxing the
+existing checks.
 
 ## Reproduce validation
 

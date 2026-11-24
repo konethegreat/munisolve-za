@@ -138,7 +138,7 @@ export function AuthProvider({ children }) {
       return { success: true };
     }
   } catch (error) {
-    throw new Error(error.response?.data?.message || 'Google authentication failed');
+    throw new Error(error.response?.data?.message || 'Google authentication failed', { cause: error });
   }
 };
 
