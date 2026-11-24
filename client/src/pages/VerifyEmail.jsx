@@ -5,6 +5,11 @@ import api from '../api/axios';
 import { useAuth } from '../hooks/useAuth';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
+import {
+  applyDigitInput,
+  createEmptyDigits,
+  shouldAutoSubmitOtp,
+} from './verifyEmailState';
 
 export default function VerifyEmail() {
   const location = useLocation();
@@ -14,7 +19,7 @@ export default function VerifyEmail() {
   // Email comes from router state (Register) or the logged-in user
   const email = location.state?.email || user?.email || '';
 
-  const [digits, setDigits] = useState(['', '', '', '', '', '']);
+  const [digits, setDigits] = useState(createEmptyDigits);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [resending, setResending] = useState(false);
@@ -38,43 +43,8 @@ export default function VerifyEmail() {
 
   // ── Input handling ─────────────────────────────────────────────────────
 
-  const handleDigitChange = (index, value) => {
-    // Accept only digits; handle paste of full code
-    const cleaned = value.replace(/\D/g, '');
-
-    if (cleaned.length > 1) {
-      // Pasted a multi-digit string — fill boxes left to right
-      const next = [...digits];
-      cleaned.split('').slice(0, 6).forEach((d, i) => {
-        if (index + i < 6) next[index + i] = d;
-      });
-      setDigits(next);
-      const lastFilled = Math.min(index + cleaned.length, 5);
-      inputRefs.current[lastFilled]?.focus();
-      return;
-    }
-
-    const next = [...digits];
-    next[index] = cleaned;
-    setDigits(next);
-    setError('');
-
-    if (cleaned && index < 5) {
-      inputRefs.current[index + 1]?.focus();
-    }
-  };
-
-  const handleKeyDown = (index, e) => {
-    if (e.key === 'Backspace' && !digits[index] && index > 0) {
-      inputRefs.current[index - 1]?.focus();
-    }
-  };
-
-  // ── Submit ─────────────────────────────────────────────────────────────
-
-  const handleSubmit = async (e) => {
-    e?.preventDefault();
-    const otp = digits.join('');
+  const submitOtp = async (otpDigits) => {
+    const otp = otpDigits.join('');
     if (otp.length < 6) {
       setError('Please enter all 6 digits.');
       return;
@@ -90,25 +60,45 @@ export default function VerifyEmail() {
         setTimeout(() => navigate('/dashboard', { replace: true }), 2500);
       } else {
         setError(data.message || 'Verification failed.');
-        setDigits(['', '', '', '', '', '']);
+        setDigits(createEmptyDigits());
         inputRefs.current[0]?.focus();
       }
     } catch (err) {
       const msg = err.response?.data?.message || 'Verification failed. Please try again.';
       setError(msg);
-      setDigits(['', '', '', '', '', '']);
+      setDigits(createEmptyDigits());
       inputRefs.current[0]?.focus();
     } finally {
       setLoading(false);
     }
   };
 
-  // Auto-submit when all 6 digits are filled
-  useEffect(() => {
-    if (digits.every((d) => d !== '') && !loading && !verified) {
-      handleSubmit();
+  const handleDigitChange = (index, value) => {
+    const { nextDigits, nextFocusIndex } = applyDigitInput(digits, index, value);
+    setDigits(nextDigits);
+    setError('');
+
+    if (nextFocusIndex !== null) {
+      inputRefs.current[nextFocusIndex]?.focus();
     }
-  }, [digits]); // eslint-disable-line react-hooks/exhaustive-deps
+
+    if (shouldAutoSubmitOtp({ digits: nextDigits, loading, verified })) {
+      submitOtp(nextDigits);
+    }
+  };
+
+  const handleKeyDown = (index, e) => {
+    if (e.key === 'Backspace' && !digits[index] && index > 0) {
+      inputRefs.current[index - 1]?.focus();
+    }
+  };
+
+  // ── Submit ─────────────────────────────────────────────────────────────
+
+  const handleSubmit = async (e) => {
+    e?.preventDefault();
+    await submitOtp(digits);
+  };
 
   // ── Resend ─────────────────────────────────────────────────────────────
 
