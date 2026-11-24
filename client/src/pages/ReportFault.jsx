@@ -12,6 +12,12 @@ import Footer from '../components/Footer';
 import MunicipalitySelector from '../components/MunicipalitySelector';
 import AirQualityBadge from '../components/AirQualityBadge';
 import HolidayBanner from '../components/HolidayBanner';
+import {
+  canSearchAddress,
+  getVisibleAddressSuggestions,
+  normalizeAddressSuggestions,
+  parseAddressSelection,
+} from './reportFaultState';
 
 // The API proxies Nominatim with caching, rate limiting and the required identity header.
 async function searchPlaces(query) {
@@ -86,6 +92,7 @@ export default function ReportFault() {
     if (name === 'address') {
       skipAddressSearchRef.current = false;
       setAddressSuggestions([]);
+      setAddressSuggestionsLoading(false);
     }
     setError('');
   };
@@ -93,23 +100,31 @@ export default function ReportFault() {
   // Debounced Nominatim search (400ms)
   useEffect(() => {
     if (skipAddressSearchRef.current) return;
-    const q = form.address?.trim() || '';
-    if (q.length < 2) {
-      setAddressSuggestions([]);
-      return;
-    }
+    if (!canSearchAddress(form.address)) return;
+
+    let cancelled = false;
     const t = setTimeout(async () => {
       setAddressSuggestionsLoading(true);
       try {
         const results = await searchPlaces(form.address);
-        setAddressSuggestions(Array.isArray(results) ? results : []);
+        if (!cancelled) {
+          setAddressSuggestions(normalizeAddressSuggestions(results));
+        }
       } catch {
-        setAddressSuggestions([]);
+        if (!cancelled) {
+          setAddressSuggestions([]);
+        }
       } finally {
-        setAddressSuggestionsLoading(false);
+        if (!cancelled) {
+          setAddressSuggestionsLoading(false);
+        }
       }
     }, 400);
-    return () => clearTimeout(t);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(t);
+    };
   }, [form.address]);
 
   // Click outside to close address dropdown
@@ -124,14 +139,12 @@ export default function ReportFault() {
   }, []);
 
   const selectAddress = useCallback((result) => {
-    const displayName = result.display_name || '';
-    const lat = result.lat != null ? parseFloat(result.lat) : null;
-    const lon = result.lon != null ? parseFloat(result.lon) : null;
+    const { address, latitude, longitude } = parseAddressSelection(result);
     setForm((prev) => ({
       ...prev,
-      address: displayName,
-      latitude: lat,
-      longitude: lon,
+      address,
+      latitude,
+      longitude,
     }));
     setAddressSuggestions([]);
     skipAddressSearchRef.current = true;
@@ -264,6 +277,8 @@ export default function ReportFault() {
     );
   }
 
+  const visibleAddressSuggestions = getVisibleAddressSuggestions(form.address, addressSuggestions);
+
   return (
     <div className="min-h-screen flex flex-col bg-slate-50">
       <Navbar />
@@ -361,9 +376,9 @@ export default function ReportFault() {
                 {addressSuggestionsLoading && (
                   <p className="absolute left-3 top-full mt-1 text-xs text-slate-500">Searching...</p>
                 )}
-                {addressSuggestions.length > 0 && (
+                {visibleAddressSuggestions.length > 0 && (
                   <ul className="absolute z-10 mt-1 w-full rounded-md border border-slate-200 bg-white shadow-lg max-h-48 overflow-auto">
-                    {addressSuggestions.map((result, i) => (
+                    {visibleAddressSuggestions.map((result, i) => (
                       <li key={i}>
                         <button
                           type="button"
