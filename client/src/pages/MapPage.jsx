@@ -19,6 +19,14 @@ import {
   truncate,
 } from '../utils/mapUtils';
 import WeatherBadge from '../components/WeatherBadge';
+import {
+  countActiveFilters,
+  filterMapReports,
+  getReportsWithCoords,
+  getUniqueCategories,
+  toggleCategoryFilter,
+  toggleStatusFilter,
+} from './mapPageState';
 
 // Fix default Leaflet marker icon
 delete L.Icon.Default.prototype._getIconUrl;
@@ -118,10 +126,6 @@ export default function MapPage() {
   const [viewMode, setViewMode] = useState('pins'); // 'pins' | 'heatmap'
   const [filtersOpen, setFiltersOpen] = useState(false);
 
-  useEffect(() => {
-    fetchReports();
-  }, []);
-
   const fetchReports = async () => {
     try {
       setLoading(true);
@@ -137,31 +141,43 @@ export default function MapPage() {
     }
   };
 
-  const uniqueCategories = useMemo(() => {
-    const cats = [...new Set(reports.map((r) => r.category).filter(Boolean))].sort();
-    return cats;
-  }, [reports]);
+  useEffect(() => {
+    let cancelled = false;
 
-  const filteredReports = useMemo(() => {
-    return reports.filter((r) => {
-      const statusOk =
-        statusFilter.includes('ALL') || statusFilter.includes(r.status);
-      const categoryOk =
-        categoryFilter.length === 0 || categoryFilter.includes(r.category);
-      return statusOk && categoryOk;
-    });
-  }, [reports, statusFilter, categoryFilter]);
+    api
+      .get('/reports')
+      .then(({ data }) => {
+        if (cancelled) return;
+        if (data.success) {
+          setReports(data.data);
+        }
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        setError(normalizeApiError(err, 'Failed to load reports. Please refresh.').message);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const uniqueCategories = useMemo(
+    () => getUniqueCategories(reports),
+    [reports],
+  );
+
+  const filteredReports = useMemo(
+    () => filterMapReports(reports, statusFilter, categoryFilter),
+    [reports, statusFilter, categoryFilter],
+  );
 
   const reportsWithCoords = useMemo(
-    () =>
-      filteredReports.filter(
-        (r) =>
-          r.latitude != null &&
-          r.longitude != null &&
-          Number.isFinite(Number(r.latitude)) &&
-          Number.isFinite(Number(r.longitude))
-      ),
-    [filteredReports]
+    () => getReportsWithCoords(filteredReports),
+    [filteredReports],
   );
 
   const heatmapLatLngs = useMemo(
@@ -174,24 +190,11 @@ export default function MapPage() {
   );
 
   const toggleStatus = (value) => {
-    if (value === 'ALL') {
-      setStatusFilter(['ALL']);
-      return;
-    }
-    setStatusFilter((prev) => {
-      const next = prev.filter((s) => s !== 'ALL');
-      if (next.includes(value)) {
-        const n = next.filter((s) => s !== value);
-        return n.length ? n : ['ALL'];
-      }
-      return [...next, value];
-    });
+    setStatusFilter((prev) => toggleStatusFilter(prev, value));
   };
 
   const toggleCategory = (cat) => {
-    setCategoryFilter((prev) =>
-      prev.includes(cat) ? prev.filter((c) => c !== cat) : [...prev, cat]
-    );
+    setCategoryFilter((prev) => toggleCategoryFilter(prev, cat));
   };
 
   const resetFilters = () => {
@@ -199,8 +202,7 @@ export default function MapPage() {
     setCategoryFilter([]);
   };
 
-  const activeFilterCount =
-    (statusFilter.includes('ALL') ? 0 : statusFilter.length) + categoryFilter.length;
+  const activeFilterCount = countActiveFilters(statusFilter, categoryFilter);
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50">
