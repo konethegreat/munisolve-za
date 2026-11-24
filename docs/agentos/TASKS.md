@@ -2,7 +2,7 @@
 
 ## Phase 1: CI and Dependency Security Recovery
 - [ ] Research the `picomatch` ReDoS advisory chain (`fdir` -> `tinyglobby` -> `vite`) in `client/` and document upgrade or override options in `docs/DEPENDENCIES.md`
-- [ ] Resolve `client/` `npm audit --audit-level=low` failures (upgrade `vite` or apply a minimal lockfile/override fix) and verify `npm --prefix client run build` and `npm --prefix client test` pass
+- [x] Resolve `client/` `npm audit --audit-level=low` failures (upgrade `vite` or apply a minimal lockfile/override fix) and verify `npm --prefix client run build` and `npm --prefix client test` pass
 
 ## Phase 2: Client Lint Modernization and Hooks Refactor
 - [ ] Refactor synchronous `setState` in effects in `client/src/components/SiyandaChat.jsx` and `client/src/pages/Admin.jsx`

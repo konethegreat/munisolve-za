@@ -1,3 +1,4 @@
 # Report
 
 - Initial working plan created in `docs/agentos/PHASES.md` and `docs/agentos/TASKS.md` (5 phases grounded in CI audit failure, issue #8, and client test coverage). Pre-existing CI exception on `main` (run 44141150052): `client-build` fails at `npm audit --audit-level=low` due to `picomatch` advisory GHSA-fc5q-39xc-vjpf via `fdir` / `tinyglobby` / `vite`, which is the first target of Phase 1.
+- 2026-11-24 (TASK-303): Verified `client/` (`vite@7.3.7` -> `fdir@6.5.0` / `tinyglobby@0.2.17` -> `picomatch@4.0.7`) now passes `npm --prefix client audit --audit-level=low` and `npm --prefix client audit --omit=dev --audit-level=low` with 0 vulnerabilities without requiring a manifest or lockfile change; verified `npm --prefix client ci`, `npm --prefix client run lint`, `npm --prefix client test` (13/13 passed), and `npm --prefix client run build` all pass.
