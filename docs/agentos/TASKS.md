@@ -8,7 +8,7 @@
 - [x] Refactor synchronous `setState` in effects in `client/src/components/SiyandaChat.jsx` and `client/src/pages/Admin.jsx`
 - [x] Refactor synchronous `setState` in effects in `client/src/pages/ReportFault.jsx` and `client/src/pages/VerifyEmail.jsx`
 - [x] Fix function access before declaration diagnostics in `client/src/pages/Dashboard.jsx` and `client/src/pages/MapPage.jsx`
-- [ ] Upgrade `eslint` and `@eslint/js` to a supported release, unpin `eslint-plugin-react-hooks` from `7.0.1`, update `docs/DEPENDENCIES.md`, and close issue #8
+- [x] Upgrade `eslint` and `@eslint/js` to a supported release, unpin `eslint-plugin-react-hooks` from `7.0.1`, update `docs/DEPENDENCIES.md`, and close issue #8
 
 ## Phase 3: Client Test Coverage and Frontend Hardening
 - [ ] Add unit tests for `client/src/utils/mapUtils.js` and replace the em-dash fallback in `formatDate` with a standard hyphen

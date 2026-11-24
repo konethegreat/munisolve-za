@@ -36,26 +36,34 @@ export default function DuplicatePrompt({
 }) {
   const toast = useToast();
   const [items, setItems] = useState(() => (initialDuplicates ?? []).filter(isSuggested));
-  const [loading, setLoading] = useState(autoFetch && initialDuplicates == null);
+  const [resolvedKey, setResolvedKey] = useState(null);
   const [busyId, setBusyId] = useState(null);
-  const [error, setError] = useState('');
+  const [errorState, setErrorState] = useState(null);
+
+  const loading = autoFetch && resolvedKey !== reportId;
+  const error = errorState?.reportId === reportId ? errorState.message : '';
 
   useEffect(() => {
     if (!autoFetch) return undefined;
 
     let active = true;
-    setLoading(true);
-    setError('');
     api
       .get(`/reports/${reportId}/duplicates`)
       .then(({ data }) => {
-        if (active && data?.success) setItems((data.data ?? []).filter(isSuggested));
+        if (!active) return;
+        setErrorState(null);
+        if (data?.success) setItems((data.data ?? []).filter(isSuggested));
       })
       .catch((err) => {
-        if (active) setError(normalizeApiError(err, 'Could not check for duplicates.').message);
+        if (active) {
+          setErrorState({
+            reportId,
+            message: normalizeApiError(err, 'Could not check for duplicates.').message,
+          });
+        }
       })
       .finally(() => {
-        if (active) setLoading(false);
+        if (active) setResolvedKey(reportId);
       });
 
     return () => {
@@ -73,7 +81,7 @@ export default function DuplicatePrompt({
     if (!candidateId) return;
 
     setBusyId(item.id);
-    setError('');
+    setErrorState(null);
     try {
       const { data } = await api.post(
         `/reports/${reportId}/duplicates/${candidateId}/confirm`,
@@ -85,7 +93,7 @@ export default function DuplicatePrompt({
       onMerged?.(data?.data ?? null, data?.canonical ?? null);
     } catch (err) {
       const apiError = normalizeApiError(err, 'Could not merge these reports.');
-      setError(apiError.message);
+      setErrorState({ reportId, message: apiError.message });
       toast.error(apiError);
     } finally {
       setBusyId(null);
@@ -97,14 +105,14 @@ export default function DuplicatePrompt({
     if (!candidateId) return;
 
     setBusyId(item.id);
-    setError('');
+    setErrorState(null);
     try {
       await api.post(`/reports/${reportId}/duplicates/${candidateId}/dismiss`);
       removeItem(item);
       toast.info('Kept as separate reports. Thanks for checking.');
     } catch (err) {
       const apiError = normalizeApiError(err, 'Could not update this suggestion.');
-      setError(apiError.message);
+      setErrorState({ reportId, message: apiError.message });
       toast.error(apiError);
     } finally {
       setBusyId(null);
