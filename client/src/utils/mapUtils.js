@@ -31,7 +31,7 @@ export function categoryIcon(category) {
 }
 
 export function formatDate(dateStr) {
-  if (!dateStr) return '—';
+  if (!dateStr) return '-';
   return new Date(dateStr).toLocaleDateString('en-ZA', {
     day: 'numeric',
     month: 'short',
