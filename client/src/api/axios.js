@@ -4,9 +4,9 @@
 // Token injection, 401 handling and a single normalised error type.
 
 import axios from 'axios';
-import { normalizeApiError } from './errors';
+import { normalizeApiError } from './errors.js';
 
-const baseURL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+const baseURL = import.meta.env?.VITE_API_URL || 'http://localhost:5000/api';
 
 const PROTECTED_PREFIXES = ['/dashboard', '/report', '/map', '/admin', '/supervisor', '/reports/'];
 
@@ -48,5 +48,5 @@ api.interceptors.response.use(
   },
 );
 
-export { ApiError } from './errors';
+export { ApiError } from './errors.js';
 export default api;

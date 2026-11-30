@@ -12,7 +12,7 @@
 
 ## Phase 3: Client Test Coverage and Frontend Hardening
 - [x] Add unit tests for `client/src/utils/mapUtils.js` and replace the em-dash fallback in `formatDate` with a standard hyphen
-- [ ] Add unit tests for client API client helpers and auth/session storage utilities under `client/src/api/`
+- [x] Add unit tests for client API client helpers and auth/session storage utilities under `client/src/api/`
 - [ ] Add unit tests for shared formatting, validation, or hook helpers under `client/src/utils/` and `client/src/hooks/`
 
 ## Phase 4: Performance Experiments and End-to-End Verification
