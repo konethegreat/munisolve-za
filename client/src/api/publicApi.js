@@ -1,7 +1,7 @@
 // ==========================================
 // PUBLIC API HELPERS (keyless, no-auth endpoints)
 // ==========================================
-import api from './axios';
+import api from './axios.js';
 
 // Aggregate community statistics
 export async function fetchStats() {

@@ -54,3 +54,42 @@ test('keeps an existing ApiError untouched', () => {
 test('errorMessage uses the fallback for unknown shapes', () => {
   assert.equal(errorMessage({}, 'Please try again.'), 'Please try again.');
 });
+
+test('ApiError reference formats requestId, errorCode, or null', () => {
+  assert.equal(new ApiError('fail', { requestId: 'req_abc', errorCode: 'BAD' }).reference, 'Reference req_abc');
+  assert.equal(new ApiError('fail', { errorCode: 'RATE_LIMITED' }).reference, 'Code RATE_LIMITED');
+  assert.equal(new ApiError('fail').reference, null);
+});
+
+test('reads x-request-id from Headers-like objects with get()', () => {
+  const headers = new Map([['x-request-id', 'req_map_1']]);
+  const error = normalizeApiError({
+    response: {
+      status: 502,
+      headers,
+      data: { message: 'Bad Gateway' },
+    },
+  });
+
+  assert.equal(error.status, 502);
+  assert.equal(error.errorCode, 'HTTP_ERROR');
+  assert.equal(error.requestId, 'req_map_1');
+  assert.equal(error.message, 'Bad Gateway');
+});
+
+test('applies defaults for incomplete failure envelopes', () => {
+  const error = normalizeApiError(
+    {
+      response: {
+        status: 400,
+        data: { success: false, details: { field: 'email' }, errors: 'invalid' },
+      },
+    },
+    'Fallback message',
+  );
+
+  assert.equal(error.message, 'Fallback message');
+  assert.equal(error.errorCode, 'API_ERROR');
+  assert.deepEqual(error.details, { field: 'email' });
+  assert.equal(error.errors, null);
+});
