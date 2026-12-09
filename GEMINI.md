@@ -59,6 +59,14 @@ For every task:
 - Thresholds, the weekly report, and cleanup commands live in `03_Memory/DISK_BUDGET.md` in the vault.
 - Never touch Docker volumes, model assets, or anything other than regenerable build output and caches.
 - If any disk check errors or times out, skip it silently and carry on.
+
+### Law 8 - Maximum contribution cadence (owner target)
+- The owner wants this account extremely active: at least 200 contribution events on every active day, with no ceiling when real work exists.
+- Commit every distinct logical change separately: one behavior fix, one test batch, one doc update, one dependency bump. Never batch unrelated edits into one commit or one pull request.
+- Prefer many small pull requests that each stand alone and land them the same day they are finished. Keep several active repositories moving rather than one long branch.
+- The math: GitHub counts a commit only when it lands on a default branch, `gh-pages`, or a branch merged into the default branch, and only when the author email matches the GitHub account (`erictshivhinda@gmail.com` for `konethegreat`). Splitting work into branch commits that never merge adds nothing to the graph. Daily cadence comes from small merged units, not from commit volume on unmerged branches.
+- Integrity floor, never waived: no empty commits, no whitespace-only or reformatting-only commits, no touching files solely to produce a commit, no timestamp backdating, no reverting and re-committing the same change, and no splitting one change into fragments that leave the tree broken. Those are contribution farming, they misrepresent the account, and they violate Law 2.
+- If a day's real work cannot reach the target, report the actual number honestly in the closing summary instead of manufacturing commits, and name the smallest real units that could land next.
 ### Security floor (never overridden by Law 1)
 - Never commit secrets. Reference environment variable names only. Never write secrets to the vault or Notion.
 <!-- AGENTOS:END -->
