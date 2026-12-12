@@ -16,7 +16,7 @@
 - [x] Add unit tests for shared formatting, validation, or hook helpers under `client/src/utils/` and `client/src/hooks/`
 
 ## Phase 4: Performance Experiments and End-to-End Verification
-- [ ] Measure `npm --prefix client run build` chunk sizes and experiment with `vite.config.js` `manualChunks` for heavy vendor libraries (Leaflet, Recharts)
+- [x] Measure `npm --prefix client run build` chunk sizes and experiment with `vite.config.js` `manualChunks` for heavy vendor libraries (Leaflet, Recharts)
 - [ ] Run and verify `npm --prefix server run demo:verify` against disposable PostgreSQL and document results in `docs/agentos/REPORT.md`
 
 ## Phase 5: Documentation Audit and Release Review
