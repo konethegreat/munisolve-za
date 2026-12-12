@@ -176,7 +176,7 @@ export default function VerifyEmail() {
                     value={digit}
                     onChange={(e) => handleDigitChange(i, e.target.value)}
                     onKeyDown={(e) => handleKeyDown(i, e)}
-                    className={`w-12 h-14 text-center text-2xl font-bold rounded-lg border-2 outline-none transition-colors
+                    className={`h-14 min-w-0 flex-1 max-w-12 text-center text-2xl font-bold rounded-lg border-2 outline-none transition-colors
                       ${error
                         ? 'border-red-400 bg-red-50'
                         : digit
