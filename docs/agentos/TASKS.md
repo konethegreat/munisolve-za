@@ -17,7 +17,7 @@
 
 ## Phase 4: Performance Experiments and End-to-End Verification
 - [x] Measure `npm --prefix client run build` chunk sizes and experiment with `vite.config.js` `manualChunks` for heavy vendor libraries (Leaflet, Recharts)
-- [ ] Run and verify `npm --prefix server run demo:verify` against disposable PostgreSQL and document results in `docs/agentos/REPORT.md`
+- [x] Run and verify `npm --prefix server run demo:verify` against disposable PostgreSQL and document results in `docs/agentos/REPORT.md`
 
 ## Phase 5: Documentation Audit and Release Review
 - [ ] Audit `README.md`, `docs/DEPENDENCIES.md`, and `docs/OPERATIONS.md` against `.github/workflows/application-checks.yml` and package scripts, updating any stale commands or version notes
