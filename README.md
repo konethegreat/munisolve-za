@@ -23,7 +23,7 @@ Transitions are enforced server-side by the table below; an invalid move returns
 
 | Layer | Technology |
 |---|---|
-| Runtime | TypeScript 5.9; Node.js 22.12+; Express 5 |
+| Runtime | TypeScript 5.9; Node.js 22.13+; Express 5 |
 | Data | PostgreSQL; Prisma 6 |
 | Interface | React 19; Vite 7; Tailwind CSS 4; React Router 7 |
 | Maps | Leaflet; React Leaflet; OpenStreetMap |
@@ -32,7 +32,7 @@ Transitions are enforced server-side by the table below; an invalid move returns
 
 ## Reproduce the workflow
 
-Install Node.js 22.12+ and Docker, then:
+Install Node.js 22.13+ and Docker, then:
 
 ```sh
 git clone https://github.com/konethegreat/munisolve-za.git
@@ -50,15 +50,17 @@ For the interactive interface, set a temporary `DEMO_PASSWORD` of at least 12 ch
 
 ```sh
 npm --prefix server audit --audit-level=low
-npm --prefix client audit --audit-level=low
+npm --prefix client audit --omit=dev --audit-level=low
 npm --prefix server run typecheck
+npm --prefix server run build
 npm --prefix server test
 npm --prefix server run demo:verify
 npm --prefix client run lint
+npm --prefix client test
 npm --prefix client run build
 ```
 
-GitHub Actions runs both dependency audits, the server typecheck and build, API tests with stubbed external dependencies, the actual PostgreSQL HTTP workflow, and client lint/build. Audits include development dependencies and fail on findings of any severity. The browser walkthrough is a separate manual check; CI does not automate the UI.
+GitHub Actions runs the server dependency audit (including development dependencies), server typecheck, build, and API tests with stubbed external dependencies; the PostgreSQL HTTP workflow; and the client production dependency audit (`--omit=dev`), lint, unit tests, and build. Audits fail on findings of any severity. The browser walkthrough is a separate manual check; CI does not automate the UI.
 
 ## Regular local development
 
@@ -135,8 +137,8 @@ The tick is `POST /api/internal/tick` and requires the `x-tick-secret` header. `
 
 Repository secrets required by the workflow:
 
-- `MUNISOLVE_API_URL` — the API origin, without a trailing slash.
-- `TICK_SECRET` — the same random value set on the Render service.
+- `MUNISOLVE_API_URL`: the API origin, without a trailing slash.
+- `TICK_SECRET`: the same random value set on the Render service.
 
 Email delivery uses `RESEND_API_KEY` and `RESEND_FROM_EMAIL`. Without them the outbox marks rows `SKIPPED` instead of retrying forever. Policies are seeded in the migration; changing a target is a new migration.
 
@@ -191,7 +193,7 @@ The October 3, 2026 dependency refresh reduced the server and client npm audit r
 
 ## Developer
 
-**Kone Tshivhinda** — Full-stack developer, Johannesburg, South Africa.
+**Kone Tshivhinda** - Full-stack developer, Johannesburg, South Africa.
 
 - [LinkedIn](https://za.linkedin.com/in/kone-tshivhinda-32a760233)
 - [Email](mailto:erictshivhinda@gmail.com)
