@@ -20,5 +20,5 @@
 - [x] Run and verify `npm --prefix server run demo:verify` against disposable PostgreSQL and document results in `docs/agentos/REPORT.md`
 
 ## Phase 5: Documentation Audit and Release Review
-- [ ] Audit `README.md`, `docs/DEPENDENCIES.md`, and `docs/OPERATIONS.md` against `.github/workflows/application-checks.yml` and package scripts, updating any stale commands or version notes
+- [x] Audit `README.md`, `docs/DEPENDENCIES.md`, and `docs/OPERATIONS.md` against `.github/workflows/application-checks.yml` and package scripts, updating any stale commands or version notes
 - [ ] Run a repository-wide review for constitution compliance (no em-dashes or en-dashes, clean `typecheck`, `lint`, `test`, `build`, and `audit`) and record the summary in `docs/agentos/REPORT.md`
