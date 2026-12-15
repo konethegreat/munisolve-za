@@ -9,7 +9,7 @@ export default function Footer() {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
           <p className="text-white/80 text-sm">
-            © {currentYear} MuniSolve ZA. Kone Tshivhinda — K-ONE IT SOLUTIONS. All rights reserved.
+            © {currentYear} MuniSolve ZA. Kone Tshivhinda - K-ONE IT SOLUTIONS. All rights reserved.
           </p>
           <div className="flex flex-wrap items-center justify-center sm:justify-end gap-4 sm:gap-6">
             <a

@@ -30,7 +30,7 @@ DATABASE_URL=postgresql://user:password@host/database
 1. Try to read the `.env` file first
 2. If readable: use search/replace to update or append `DATABASE_URL`
 3. If unreadable (permissions): use append command or show the line to add manually
-4. Never overwrite an existing `.env` — always append or update in place
+4. Never overwrite an existing `.env` - always append or update in place
 
 ### 3. Install Driver
 
@@ -73,7 +73,7 @@ Installs the VSCode extension and configures the MCP server. See `devtools.md` f
 
 After setup is complete, offer to help with:
 
-- Neon-specific features (branching, autoscaling, scale-to-zero) — see `features.md`
+- Neon-specific features (branching, autoscaling, scale-to-zero) - see `features.md`
 - Connection pooling for production
 - Writing queries or building API endpoints
 - Database migrations and schema changes

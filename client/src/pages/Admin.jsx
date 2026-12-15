@@ -46,9 +46,9 @@ function reportStatusOptions(currentStatus, role) {
 }
 
 function formatDate(value) {
-  if (!value) return '—';
+  if (!value) return '-';
   const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return '—';
+  if (Number.isNaN(d.getTime())) return '-';
   return d.toLocaleDateString('en-ZA', { year: 'numeric', month: 'short', day: 'numeric' });
 }
 
@@ -450,7 +450,7 @@ export default function Admin() {
                             <tr key={r.id} className="text-slate-800 align-top">
                               <td className="py-4 pr-4">
                                 <div className="font-medium">
-                                  {r.user?.name || [r.user?.firstName, r.user?.lastName].filter(Boolean).join(' ') || '—'}
+                                  {r.user?.name || [r.user?.firstName, r.user?.lastName].filter(Boolean).join(' ') || '-'}
                                 </div>
                                 <div className="text-xs text-slate-400">
                                   {r.user?.email || ''}
@@ -458,12 +458,12 @@ export default function Admin() {
                               </td>
                               <td className="py-4 pr-4">
                                 <span className="text-slate-700">
-                                  {String(r.category ?? '—').replace(/_/g, ' ')}
+                                  {String(r.category ?? '-').replace(/_/g, ' ')}
                                 </span>
                               </td>
                               <td className="py-4 pr-4 max-w-[28rem]">
                                 <span className="text-slate-700">
-                                  {r.address || '—'}
+                                  {r.address || '-'}
                                 </span>
                               </td>
                               <td className="py-4 pr-4">
@@ -476,12 +476,12 @@ export default function Admin() {
                                     weatherHumidity={r.weatherHumidity}
                                   />
                                 ) : (
-                                  <span className="text-slate-400">—</span>
+                                  <span className="text-slate-400">-</span>
                                 )}
                               </td>
                               <td className="py-4 pr-4">
                                 <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${statusBadgeClasses(r.status)}`}>
-                                  {String(r.status ?? '—').replace(/_/g, ' ')}
+                                  {String(r.status ?? '-').replace(/_/g, ' ')}
                                 </span>
                               </td>
                               <td className="py-4 pr-4 text-slate-600">
@@ -580,11 +580,11 @@ export default function Admin() {
                         <tbody className="divide-y divide-slate-100">
                           {users.map((u) => (
                             <tr key={u.id} className="text-slate-800">
-                              <td className="py-4 pr-4 font-medium">{u.name || '—'}</td>
-                              <td className="py-4 pr-4 text-slate-700">{u.email || '—'}</td>
+                              <td className="py-4 pr-4 font-medium">{u.name || '-'}</td>
+                              <td className="py-4 pr-4 text-slate-700">{u.email || '-'}</td>
                               <td className="py-4 pr-4">
                                 <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${roleBadgeClasses(u.role)}`}>
-                                  {String(u.role ?? '—').replace(/_/g, ' ')}
+                                  {String(u.role ?? '-').replace(/_/g, ' ')}
                                 </span>
                               </td>
                               <td className="py-4 text-slate-600">{formatDate(u.createdAt)}</td>

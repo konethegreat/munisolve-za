@@ -426,7 +426,7 @@ export default function ReportDetail() {
           <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
             <h2 className="font-semibold text-slate-800 mb-3">💬 Chat with Siyanda</h2>
             <p className="text-slate-500 text-sm mb-4">
-              Ask Siyanda anything about this report — timelines, escalation, what to expect next.
+              Ask Siyanda anything about this report - timelines, escalation, what to expect next.
             </p>
             <SiyandaChat report={report} />
           </div>

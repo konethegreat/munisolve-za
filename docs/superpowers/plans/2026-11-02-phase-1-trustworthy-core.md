@@ -29,51 +29,51 @@
 
 **Created**
 
-- `server/tsconfig.json` — TypeScript build configuration.
-- `server/src/logger.ts` — Pino logger and HTTP request logging.
-- `server/src/types/express.d.ts` — `req.id`, `req.validated`, `req.user` augmentation.
-- `server/src/errors/AppError.ts` — typed application error.
-- `server/src/errors/prismaErrors.ts` — Prisma error-code mapping.
-- `server/src/middleware/requestId.middleware.ts` — inbound or generated request ID.
-- `server/src/middleware/error.middleware.ts` — one error envelope.
-- `server/src/middleware/notFound.middleware.ts` — JSON 404.
-- `server/src/middleware/validate.ts` — Zod request validation.
-- `server/src/schemas/common.ts` — enums, IDs, pagination, coordinates.
-- `server/src/schemas/auth.ts` — register, login, Google, OTP.
-- `server/src/schemas/report.ts` — report create, update, status, list.
-- `server/src/schemas/supervisor.ts` — assign, status, teams, queues.
-- `server/src/schemas/admin.ts` — admin report status, users, activity logs.
-- `server/src/schemas/ai.ts` — Siyanda chat.
-- `server/src/schemas/public.ts` — air-quality query.
-- `server/src/domain/reportStateMachine.ts` — pure transition rules.
-- `server/src/services/report.service.ts` — transactional transition and assignment.
-- `server/src/services/health.service.ts` — database and migration readiness.
-- `server/src/controllers/health.controller.ts` — `/health` and `/ready`.
+- `server/tsconfig.json` - TypeScript build configuration.
+- `server/src/logger.ts` - Pino logger and HTTP request logging.
+- `server/src/types/express.d.ts` - `req.id`, `req.validated`, `req.user` augmentation.
+- `server/src/errors/AppError.ts` - typed application error.
+- `server/src/errors/prismaErrors.ts` - Prisma error-code mapping.
+- `server/src/middleware/requestId.middleware.ts` - inbound or generated request ID.
+- `server/src/middleware/error.middleware.ts` - one error envelope.
+- `server/src/middleware/notFound.middleware.ts` - JSON 404.
+- `server/src/middleware/validate.ts` - Zod request validation.
+- `server/src/schemas/common.ts` - enums, IDs, pagination, coordinates.
+- `server/src/schemas/auth.ts` - register, login, Google, OTP.
+- `server/src/schemas/report.ts` - report create, update, status, list.
+- `server/src/schemas/supervisor.ts` - assign, status, teams, queues.
+- `server/src/schemas/admin.ts` - admin report status, users, activity logs.
+- `server/src/schemas/ai.ts` - Siyanda chat.
+- `server/src/schemas/public.ts` - air-quality query.
+- `server/src/domain/reportStateMachine.ts` - pure transition rules.
+- `server/src/services/report.service.ts` - transactional transition and assignment.
+- `server/src/services/health.service.ts` - database and migration readiness.
+- `server/src/controllers/health.controller.ts` - `/health` and `/ready`.
 - `server/tests/errors.test.js`, `stateMachine.test.js`, `transitions.test.js`, `health.test.js`, `validation.test.js`.
 - `server/prisma/migrations/20261102000000_baseline/migration.sql`.
 - `server/prisma/migrations/20261102010000_phase_1_trustworthy_core/migration.sql`.
 
 **Modified**
 
-- `server/package.json`, `server/package-lock.json` — dependencies and scripts.
-- `server/src/server.js` — middleware order, health routes, 404 and error handlers.
-- `server/src/config/db.config.js`, `retry.js` — structured logs.
-- `server/src/middleware/auth.middleware.js`, `requireAdmin.middleware.js`, `requireSupervisor.middleware.js`, `authz.middleware.js`, `rateLimit.middleware.js` — throw `AppError`, one envelope.
-- `server/src/controllers/auth.controller.js`, `report.controller.js`, `supervisor.controller.js`, `admin.controller.js`, `ai.controller.js`, `public.controller.js` — parsed input, throw errors, service calls.
-- `server/src/routes/auth.routes.js`, `report.routes.js`, `supervisor.routes.js`, `admin.routes.js`, `ai.routes.js`, `public.routes.js` — attach validation and health routes.
-- `server/src/services/weather.service.js`, `email.service.js` — logger and fallbacks.
-- `server/prisma/schema.prisma` — history, timestamps, indexes, `DIRECT_URL`.
-- `server/tests/helpers/fakePrisma.js` — history model, `$transaction`, `$queryRaw`, numeric increments.
-- `server/tests/auth.test.js`, `reports.test.js`, `workflow.test.js`, `authorization.test.js` — request IDs and canonical transitions.
-- `server/scripts/demo.js` — `migrate deploy`, tsx-run demo server, drift check.
-- `render.yaml` — build, start, health path, auto-deploy.
-- `.github/workflows/application-checks.yml` — typecheck and build.
-- `README.md`, `CLAUDE.md` — env, migration and health runbook.
+- `server/package.json`, `server/package-lock.json` - dependencies and scripts.
+- `server/src/server.js` - middleware order, health routes, 404 and error handlers.
+- `server/src/config/db.config.js`, `retry.js` - structured logs.
+- `server/src/middleware/auth.middleware.js`, `requireAdmin.middleware.js`, `requireSupervisor.middleware.js`, `authz.middleware.js`, `rateLimit.middleware.js` - throw `AppError`, one envelope.
+- `server/src/controllers/auth.controller.js`, `report.controller.js`, `supervisor.controller.js`, `admin.controller.js`, `ai.controller.js`, `public.controller.js` - parsed input, throw errors, service calls.
+- `server/src/routes/auth.routes.js`, `report.routes.js`, `supervisor.routes.js`, `admin.routes.js`, `ai.routes.js`, `public.routes.js` - attach validation and health routes.
+- `server/src/services/weather.service.js`, `email.service.js` - logger and fallbacks.
+- `server/prisma/schema.prisma` - history, timestamps, indexes, `DIRECT_URL`.
+- `server/tests/helpers/fakePrisma.js` - history model, `$transaction`, `$queryRaw`, numeric increments.
+- `server/tests/auth.test.js`, `reports.test.js`, `workflow.test.js`, `authorization.test.js` - request IDs and canonical transitions.
+- `server/scripts/demo.js` - `migrate deploy`, tsx-run demo server, drift check.
+- `render.yaml` - build, start, health path, auto-deploy.
+- `.github/workflows/application-checks.yml` - typecheck and build.
+- `README.md`, `CLAUDE.md` - env, migration and health runbook.
 
 **Deleted**
 
-- `server/src/middleware/validation.middleware.js` — replaced by Zod.
-- `server/prisma/migrations/20260101000000_init/` — stale baseline.
+- `server/src/middleware/validation.middleware.js` - replaced by Zod.
+- `server/prisma/migrations/20260101000000_init/` - stale baseline.
 
 ---
 
@@ -1936,7 +1936,7 @@ const reportInclude = {
 
 function transitionDescription(source: TransitionSource, reportId: number, from: string, to: string, note?: string): string {
   if (source === 'supervisor') {
-    return `Report #${reportId} status changed: ${from} → ${to}${note ? ` — ${note}` : ''}`;
+    return `Report #${reportId} status changed: ${from} → ${to}${note ? ` - ${note}` : ''}`;
   }
   if (source === 'admin') {
     return `Admin set report #${reportId} status to ${to}${note ? `: ${note}` : ''}`;

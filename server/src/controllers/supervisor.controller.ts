@@ -58,7 +58,7 @@ export const getSupervisorDashboard: RequestHandler = async (_req, res) => {
   });
 };
 
-// ── Triage Queue — unassigned PENDING reports ──────────────────────────────
+// ── Triage Queue - unassigned PENDING reports ──────────────────────────────
 
 export const getTriageReports: RequestHandler = async (req, res) => {
   const { category, municipality, page, limit } = req.validated.query;
@@ -72,7 +72,7 @@ export const getTriageReports: RequestHandler = async (req, res) => {
     prisma.report.findMany({
       where,
       include: { user: { select: { id: true, firstName: true, lastName: true, email: true } } },
-      orderBy: { createdAt: 'asc' }, // oldest first — highest urgency
+      orderBy: { createdAt: 'asc' }, // oldest first - highest urgency
       skip,
       take: limit,
     }),
@@ -89,7 +89,7 @@ export const getTriageReports: RequestHandler = async (req, res) => {
   });
 };
 
-// ── Active Reports — ASSIGNED + IN_PROGRESS ────────────────────────────────
+// ── Active Reports - ASSIGNED + IN_PROGRESS ────────────────────────────────
 
 export const getActiveReports: RequestHandler = async (req, res) => {
   const { status, teamId, page, limit } = req.validated.query;

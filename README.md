@@ -135,8 +135,8 @@ The tick is `POST /api/internal/tick` and requires the `x-tick-secret` header. `
 
 Repository secrets required by the workflow:
 
-- `MUNISOLVE_API_URL` — the API origin, without a trailing slash.
-- `TICK_SECRET` — the same random value set on the Render service.
+- `MUNISOLVE_API_URL` - the API origin, without a trailing slash.
+- `TICK_SECRET` - the same random value set on the Render service.
 
 Email delivery uses `RESEND_API_KEY` and `RESEND_FROM_EMAIL`. Without them the outbox marks rows `SKIPPED` instead of retrying forever. Policies are seeded in the migration; changing a target is a new migration.
 
@@ -191,7 +191,7 @@ The October 3, 2026 dependency refresh reduced the server and client npm audit r
 
 ## Developer
 
-**Kone Tshivhinda** — Full-stack developer, Johannesburg, South Africa.
+**Kone Tshivhinda** - Full-stack developer, Johannesburg, South Africa.
 
 - [LinkedIn](https://za.linkedin.com/in/kone-tshivhinda-32a760233)
 - [Email](mailto:erictshivhinda@gmail.com)

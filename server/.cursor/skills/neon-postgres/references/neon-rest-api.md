@@ -54,10 +54,10 @@ Authorization: Bearer $NEON_API_KEY
 ## Important Constraints
 
 - You **cannot delete** a project's root or default branch
-- You **cannot delete** a branch that has child branches — delete all children first
+- You **cannot delete** a branch that has child branches - delete all children first
 - Creating a new role may **drop existing connections** to the active compute endpoint
 - A branch can have only one `read_write` endpoint but multiple `read_only` endpoints
-- Operations are async — poll operation status before starting dependent operations
+- Operations are async - poll operation status before starting dependent operations
 - Operations older than 6 months may be deleted from Neon's systems
 - The first API key must be created from the [Neon Console](https://console.neon.tech/app/settings/api-keys); subsequent keys can be created via the API
 

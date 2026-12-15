@@ -50,7 +50,7 @@ function assignmentEmail(report: any, team: any, plan: AssignmentPlan, clientUrl
     subject: `Report #${report.id} auto-assigned to ${team?.name ?? 'a crew'}`,
     body: [
       `Report #${report.id} "${report.title}" (${report.category}) in ${report.municipality} was assigned automatically.`,
-      `Team: ${team?.name ?? 'unknown'} — score ${plan.score}${plan.runnerUpScore == null ? '' : `, runner-up ${plan.runnerUpScore}`}.`,
+      `Team: ${team?.name ?? 'unknown'} - score ${plan.score}${plan.runnerUpScore == null ? '' : `, runner-up ${plan.runnerUpScore}`}.`,
       `Why: ${plan.reasons.join(', ')}.`,
       `Open the report: ${clientUrl}/reports/${report.id}`,
     ].join('\n\n'),

@@ -64,7 +64,7 @@ const STALE_STATUS_MESSAGE = 'Report status changed. Refresh and try again.';
 
 function transitionDescription(source: TransitionSource, reportId: number, from: string, to: string, note?: string): string {
   if (source === 'supervisor') {
-    return `Report #${reportId} status changed: ${from} → ${to}${note ? ` — ${note}` : ''}`;
+    return `Report #${reportId} status changed: ${from} → ${to}${note ? ` - ${note}` : ''}`;
   }
   if (source === 'admin') {
     return `Admin set report #${reportId} status to ${to}${note ? `: ${note}` : ''}`;
@@ -240,7 +240,7 @@ export async function assignReport(options: AssignOptions) {
         entity: 'Report',
         entityId: report.id,
         description: options.actor.system
-          ? `Report #${report.id} auto-assigned by SYSTEM to team "${team.name}"${options.note ? ` — ${options.note}` : ''}`
+          ? `Report #${report.id} auto-assigned by SYSTEM to team "${team.name}"${options.note ? ` - ${options.note}` : ''}`
           : `Report #${report.id} assigned to team "${team.name}"${options.note ? `: ${options.note}` : ''}`,
         requestId: options.requestId ?? null,
         ipAddress: options.ipAddress ?? null,

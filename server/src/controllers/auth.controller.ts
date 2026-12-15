@@ -19,7 +19,7 @@ interface JwtUser {
 // ── Helpers ────────────────────────────────────────────────────────────────
 
 function generateOtp(): string {
-  // Cryptographically random 6-digit code (000000–999999)
+  // Cryptographically random 6-digit code (000000-999999)
   return String(crypto.randomInt(0, 1_000_000)).padStart(6, '0');
 }
 
@@ -83,7 +83,7 @@ export const register: RequestHandler = async (req, res) => {
     },
   });
 
-  // Fire-and-forget — don't fail registration if email delivery fails
+  // Fire-and-forget - don't fail registration if email delivery fails
   sendVerificationEmail(newUser.email, newUser.firstName, otp).catch((err: unknown) =>
     logger.error({ err }, 'Verification email failed')
   );
@@ -183,7 +183,7 @@ export const googleLogin: RequestHandler = async (req, res) => {
     });
   }
 
-  // BUG FIX: was { id: user.id } — auth.middleware reads decoded.userId
+  // BUG FIX: was { id: user.id } - auth.middleware reads decoded.userId
   const token = makeJwt(user);
 
   await prisma.activityLog.create({
