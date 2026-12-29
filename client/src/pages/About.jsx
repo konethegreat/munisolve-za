@@ -93,7 +93,7 @@ export default function About() {
               </h1>
 
               <p className="mt-4 text-lg sm:text-xl text-white/80 leading-relaxed">
-                We build software, IT solutions, and civic tech platforms that help communities work better —
+                We build software, IT solutions, and civic tech platforms that help communities work better -
                 with <span className="text-[#e8b923] font-semibold">MuniSolve ZA</span> as our flagship product.
               </p>
 
@@ -124,7 +124,7 @@ export default function About() {
                   Our mission
                 </h2>
                 <p className="mt-4 text-slate-600 leading-relaxed">
-                  To deliver dependable, modern technology that improves how people live and how institutions serve — from
+                  To deliver dependable, modern technology that improves how people live and how institutions serve - from
                   robust software development to practical IT solutions and civic tech that creates accountability.
                 </p>
                 <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -158,7 +158,7 @@ export default function About() {
 
                   <h3 className="mt-5 text-lg font-bold text-[#0d3b5c]">Why it matters</h3>
                   <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-                    We’re proud to be a black-owned, BEE certified business — and we bring that identity forward in the way
+                    We’re proud to be a black-owned, BEE certified business - and we bring that identity forward in the way
                     we build: with excellence, responsibility, and impact.
                   </p>
                 </div>
@@ -210,7 +210,7 @@ export default function About() {
                   </div>
 
                   <p className="mt-5 text-slate-600 leading-relaxed">
-                    I build practical technology that’s clean, fast, and built for everyday people — especially where
+                    I build practical technology that’s clean, fast, and built for everyday people - especially where
                     service delivery needs better tools, better visibility, and better outcomes.
                   </p>
                 </div>
@@ -276,7 +276,7 @@ export default function About() {
                   MuniSolve ZA
                 </h2>
                 <p className="mt-3 text-slate-600 leading-relaxed">
-                  A platform that helps citizens report municipal service delivery problems in a clear, documented way —
+                  A platform that helps citizens report municipal service delivery problems in a clear, documented way -
                   while enabling better tracking, visibility, and follow-through.
                 </p>
               </div>
@@ -337,7 +337,7 @@ export default function About() {
                 <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
                   <h3 className="text-lg font-bold text-[#0d3b5c]">Why it matters</h3>
                   <p className="mt-3 text-slate-600 leading-relaxed">
-                    Many municipalities — especially smaller and rural ones — don’t have a consistent reporting structure.
+                    Many municipalities - especially smaller and rural ones - don’t have a consistent reporting structure.
                     MuniSolve ZA improves access by making reporting faster, clearer, and easier to track.
                   </p>
                   <div className="mt-5 rounded-xl bg-[#0d3b5c] p-4 text-white">

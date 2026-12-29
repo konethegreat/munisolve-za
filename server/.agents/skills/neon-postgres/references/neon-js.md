@@ -70,7 +70,7 @@ export const dbClient = createClient<Database>({
 });
 ```
 
-**5. Middleware + UI setup** — See [Neon Auth reference](neon-auth.md) for middleware configuration, `NeonAuthUIProvider`, CSS imports, and `AuthView`/`AccountView` page components.
+**5. Middleware + UI setup** - See [Neon Auth reference](neon-auth.md) for middleware configuration, `NeonAuthUIProvider`, CSS imports, and `AuthView`/`AccountView` page components.
 
 ### React SPA
 

@@ -57,10 +57,10 @@ export default function AirQualityBadge({ lat, lon, compact = false }) {
             Air quality · <span style={{ color: data.color }}>{data.label}</span>
           </span>
           <span className="grid grid-cols-2 gap-1.5 text-[11px] text-slate-600">
-            <span>PM2.5: {data.pm25 ?? '—'} µg/m³</span>
-            <span>PM10: {data.pm10 ?? '—'} µg/m³</span>
-            <span>NO₂: {data.no2 ?? '—'}</span>
-            <span>O₃: {data.ozone ?? '—'}</span>
+            <span>PM2.5: {data.pm25 ?? '-'} µg/m³</span>
+            <span>PM10: {data.pm10 ?? '-'} µg/m³</span>
+            <span>NO₂: {data.no2 ?? '-'}</span>
+            <span>O₃: {data.ozone ?? '-'}</span>
           </span>
           <span className="mt-2 block text-[10px] text-slate-400">Source: Open-Meteo</span>
         </span>

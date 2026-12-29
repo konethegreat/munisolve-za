@@ -1,4 +1,4 @@
-# MuniSolve ZA Phase 2A: SLA Policies and Notification Outbox — Implementation Plan
+# MuniSolve ZA Phase 2A: SLA Policies and Notification Outbox - Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -1929,8 +1929,8 @@ The tick is `POST /api/internal/tick` and requires the `x-tick-secret` header. `
 
 Repository secrets required by the workflow:
 
-- `MUNISOLVE_API_URL` — the API origin, without a trailing slash.
-- `TICK_SECRET` — the same random value set on the Render service.
+- `MUNISOLVE_API_URL` - the API origin, without a trailing slash.
+- `TICK_SECRET` - the same random value set on the Render service.
 
 Email delivery uses `RESEND_API_KEY` and `RESEND_FROM_EMAIL`. Without them the outbox marks rows `SKIPPED` instead of retrying forever. Policies are seeded in the migration; changing a target is a new migration.
 ```

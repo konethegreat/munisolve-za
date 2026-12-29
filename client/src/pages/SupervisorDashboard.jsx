@@ -141,7 +141,7 @@ function AssignModal({ report, onClose, onAssigned }) {
           ) : (
             <div className="space-y-2">
               <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-3">
-                Teams — sorted by best match
+                Teams - sorted by best match
               </p>
               {teams.map((team) => (
                 <button
@@ -529,7 +529,7 @@ function ActiveCard({ report, onSelect }) {
         <div className="min-w-0">
           <p className="font-semibold text-slate-800 text-sm truncate">{report.title}</p>
           <p className="text-xs text-slate-500 mt-0.5 truncate">
-            {report.team?.name ?? '—'}  ·  {report.category}
+            {report.team?.name ?? '-'}  ·  {report.category}
           </p>
         </div>
         <div className="shrink-0 flex flex-col items-end gap-1">
@@ -678,11 +678,11 @@ export default function SupervisorDashboard() {
   };
 
   const statCards = [
-    { label: 'Pending', value: stats?.pending ?? '—', icon: Clock,       color: 'text-amber-600',  bg: 'bg-amber-50' },
-    { label: 'Assigned', value: stats?.assigned ?? '—', icon: HardHat,   color: 'text-blue-600',   bg: 'bg-blue-50' },
-    { label: 'In Progress', value: stats?.inProgress ?? '—', icon: Wrench, color: 'text-orange-600', bg: 'bg-orange-50' },
-    { label: 'Resolved', value: stats?.resolved ?? '—', icon: CheckCircle, color: 'text-green-600',  bg: 'bg-green-50' },
-    { label: 'Active Teams', value: stats?.activeTeams ?? '—', icon: Users, color: 'text-[#0d3b5c]',  bg: 'bg-slate-50' },
+    { label: 'Pending', value: stats?.pending ?? '-', icon: Clock,       color: 'text-amber-600',  bg: 'bg-amber-50' },
+    { label: 'Assigned', value: stats?.assigned ?? '-', icon: HardHat,   color: 'text-blue-600',   bg: 'bg-blue-50' },
+    { label: 'In Progress', value: stats?.inProgress ?? '-', icon: Wrench, color: 'text-orange-600', bg: 'bg-orange-50' },
+    { label: 'Resolved', value: stats?.resolved ?? '-', icon: CheckCircle, color: 'text-green-600',  bg: 'bg-green-50' },
+    { label: 'Active Teams', value: stats?.activeTeams ?? '-', icon: Users, color: 'text-[#0d3b5c]',  bg: 'bg-slate-50' },
   ];
 
   return (

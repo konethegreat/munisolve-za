@@ -21,13 +21,13 @@ export default function HolidayBanner({ variant = 'banner' }) {
 
   if (!data) return null;
 
-  // Today is a public holiday — prominent banner
+  // Today is a public holiday - prominent banner
   if (data.isPublicHolidayToday && data.todaysHoliday) {
     return (
       <div className="flex items-center gap-3 rounded-xl border border-[#e8b923]/40 bg-[#e8b923]/10 px-4 py-3 text-sm animate-fade-in">
         <PartyPopper size={18} className="text-[#b8901a] shrink-0" />
         <p className="text-[#7a5e10]">
-          <span className="font-semibold">{data.todaysHoliday.name}</span> — today is a public holiday in South Africa.
+          <span className="font-semibold">{data.todaysHoliday.name}</span> - today is a public holiday in South Africa.
           Municipal response times may be slower than usual.
         </p>
       </div>

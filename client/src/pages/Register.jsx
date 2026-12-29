@@ -33,7 +33,7 @@ export default function Register() {
     
     try {
       await register(form);
-      // Redirect to email verification — pass email via router state
+      // Redirect to email verification - pass email via router state
       navigate('/verify-email', { state: { email: form.email }, replace: true });
     } catch (err) {
       const msg =

@@ -82,7 +82,7 @@ export default async function DashboardPage() {
 }
 ```
 
-**6. UI setup** — Add the provider, CSS, and page components. See [UI Components](#ui-components) below for `NeonAuthUIProvider`, CSS imports, `AuthView`, and `AccountView` setup.
+**6. UI setup** - Add the provider, CSS, and page components. See [UI Components](#ui-components) below for `NeonAuthUIProvider`, CSS imports, `AuthView`, and `AccountView` setup.
 
 See the [Next.js quickstart](https://neon.com/docs/auth/quick-start/nextjs.md) and [server SDK reference](https://neon.com/docs/auth/reference/nextjs-server.md) for the full setup.
 
@@ -119,9 +119,9 @@ const authClient = createAuthClient(import.meta.env.VITE_NEON_AUTH_URL, {
 
 UI components (`AuthView`, `SignedIn`, etc.) work without an adapter.
 
-**2. UI setup** — Wrap your app with `NeonAuthUIProvider` and import CSS. See [UI Components](#ui-components) below. In a SPA, the provider and CSS go in your root component (e.g., `App.tsx` or your router layout).
+**2. UI setup** - Wrap your app with `NeonAuthUIProvider` and import CSS. See [UI Components](#ui-components) below. In a SPA, the provider and CSS go in your root component (e.g., `App.tsx` or your router layout).
 
-**3. Routing** — Map `AuthView` and `AccountView` to routes in your router (React Router, TanStack Router, etc.). For example, with React Router:
+**3. Routing** - Map `AuthView` and `AccountView` to routes in your router (React Router, TanStack Router, etc.). For example, with React Router:
 
 ```tsx
 <Route path="/auth/:path" element={<AuthView />} />
@@ -164,11 +164,11 @@ import "@neondatabase/neon-js/ui/css";
 ```
 
 ```css
-/* With Tailwind v4 — Next.js */
+/* With Tailwind v4 - Next.js */
 @import "tailwindcss";
 @import "@neondatabase/auth/ui/tailwind";
 
-/* With Tailwind v4 — React SPA */
+/* With Tailwind v4 - React SPA */
 @import "tailwindcss";
 @import "@neondatabase/neon-js/ui/tailwind";
 ```
@@ -177,7 +177,7 @@ import "@neondatabase/neon-js/ui/css";
 
 Wrap your app with `NeonAuthUIProvider`. Only `authClient` is required.
 
-In Next.js, add `suppressHydrationWarning` to the `<html>` tag in your root layout — the provider injects theme attributes (`className="light"`, `color-scheme`) client-side that don't exist in the server render:
+In Next.js, add `suppressHydrationWarning` to the `<html>` tag in your root layout - the provider injects theme attributes (`className="light"`, `color-scheme`) client-side that don't exist in the server render:
 
 ```tsx
 // app/layout.tsx

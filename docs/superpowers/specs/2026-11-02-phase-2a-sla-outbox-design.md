@@ -158,8 +158,8 @@ The lease protects against two overlapping ticks. If a process dies after claimi
 
 `server/src/services/email.service.js` gains:
 
-- `isEmailConfigured()` — true when `RESEND_API_KEY` is set.
-- `sendNotificationEmail({ to, subject, text })` — wraps the existing branded layout and throws when unconfigured.
+- `isEmailConfigured()` - true when `RESEND_API_KEY` is set.
+- `sendNotificationEmail({ to, subject, text })` - wraps the existing branded layout and throws when unconfigured.
 
 `sendVerificationEmail` is unchanged.
 
@@ -174,8 +174,8 @@ The lease protects against two overlapping ticks. If a process dies after claimi
 
 New variable: `TICK_SECRET`, at least 32 random bytes, set on Render and as a GitHub Actions secret. Two repository secrets are needed:
 
-- `TICK_SECRET` — the shared secret.
-- `MUNISOLVE_API_URL` — the API origin, for example `https://munisolve-za-1.onrender.com`.
+- `TICK_SECRET` - the shared secret.
+- `MUNISOLVE_API_URL` - the API origin, for example `https://munisolve-za-1.onrender.com`.
 
 The secret is generated during rollout, written only to Render and GitHub, and never committed.
 
