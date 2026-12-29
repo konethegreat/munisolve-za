@@ -16,7 +16,8 @@ full dependency audits to zero findings.
   modules change; restart manually after editing environment variables or the
   Prisma schema.
 - Prisma CLI and client remain on version 6, with a minimum of 6.19.3. The
-  application continues to use its existing Prisma client and `prisma db push`.
+  application uses Prisma 6's built-in PostgreSQL engine and versioned
+  migrations (`prisma migrate deploy`).
 - A scoped npm override selects `deepmerge-ts` 8.0.2 and `effect` 3.22.5 only under `@prisma/config`.
   Prisma's config package still pins vulnerable `deepmerge-ts` 7.1.5 (tracked in [upstream issue 30052](https://github.com/prisma/orm/issues/30052)) and `effect` `<=3.22.0` (ReDoS advisory [GHSA-7589-6fvf-x4pw](https://github.com/advisories/GHSA-7589-6fvf-x4pw)). The overrides do not select a new Prisma major version. Remove them when the selected Prisma 6 release uses patched dependencies, then repeat generation and the PostgreSQL workflow checks.
 - Unused `@prisma/adapter-pg`, `pg` and native `bcrypt` dependencies were removed.
@@ -45,30 +46,37 @@ The refresh was checked on Windows with Node.js 26.8.1. CI uses Node.js 22.
 | Client lint and production build | Passed |
 | Manual browser check | Login, synthetic submission, detail timeline, admin closure and users table passed |
 
-The client build still warns about its main bundle exceeding 500 kB. Bundle
-splitting is recorded as follow-up work rather than silently relaxing the
-existing checks.
+Bundle splitting was subsequently implemented in `client/vite.config.js`
+(`manualChunks` for `react-vendor` and `leaflet-vendor`), and
+`npm --prefix client run build` now completes with zero chunk-size warnings.
 
 ## Reproduce validation
 
-From the repository root, with Node.js 22.12+ and Docker running:
+From the repository root, with Node.js 22.13+ and Docker running:
 
 ```sh
 npm --prefix server ci
 npm --prefix client ci
 npm --prefix server audit --audit-level=low
-npm --prefix client audit --audit-level=low
+npm --prefix client audit --omit=dev --audit-level=low
+npm --prefix server run typecheck
+npm --prefix server run build
 npm --prefix server test
 npm --prefix server run demo:verify
 npm --prefix client run lint
+npm --prefix client test
 npm --prefix client run build
 ```
 
-The dependency gates include development dependencies and fail on advisories of
-any severity. The workflow verifier creates and removes a fresh PostgreSQL
-container, so it does not require a developer database or provider credentials.
-It exercises schema push, seeding, password authentication, report permissions,
-the five report lifecycle states and activity history through the real API.
+The server dependency gate includes development dependencies, while the client
+CI gate audits production dependencies (`--omit=dev`); both fail on advisories
+of any severity (`--audit-level=low`). You can also run
+`npm --prefix client audit --audit-level=low` locally to check client
+development dependencies. The workflow verifier creates and removes a fresh
+PostgreSQL container, so it does not require a developer database or provider
+credentials. It exercises versioned migrations (`prisma migrate deploy`),
+seeding, password authentication, report permissions, the five report lifecycle
+states and activity history through the real API.
 
 These checks cover the installed dependency tree and the synthetic workflow.
 They do not prove the hosted deployment, live provider integrations or the

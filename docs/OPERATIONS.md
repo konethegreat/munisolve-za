@@ -54,7 +54,7 @@ Application rollback is safe; schema rollback is not automatic.
   **Promote to Production**.
 - **Bad migration:** migrations are immutable and forward-only. Do not edit or
   delete an applied migration. Write a new corrective migration, test it with
-  `npm run demo:verify`, and deploy. If the database itself is damaged, restore
+  `npm --prefix server run demo:verify`, and deploy. If the database itself is damaged, restore
   a dump (section 4) or a Neon branch, then redeploy.
 - **Bad release commit:** `git revert <sha>` on a branch, open a PR and merge it;
   never force-push `main`.
@@ -125,12 +125,17 @@ console for the current plan before relying on it.
 
 ## 8. Routine maintenance
 
-- Monthly: `npm audit --audit-level=low` in `server/` and `client/`, refresh
-  lockfiles deliberately, and re-run `npm run demo:verify` plus the client
-  build. Known dependency notes live in `docs/DEPENDENCIES.md`.
-- After any schema change: add a migration, run `npm run demo:verify`, then
-  deploy. Never edit an applied migration and never use `db push` against a
-  database whose history matters.
+- Monthly: run `npm --prefix server audit --audit-level=low`,
+  `npm --prefix client audit --omit=dev --audit-level=low` (plus full
+  `npm --prefix client audit --audit-level=low` locally), refresh lockfiles
+  deliberately, and re-run `npm --prefix server run typecheck`,
+  `npm --prefix server run build`, `npm --prefix server test`,
+  `npm --prefix server run demo:verify`, `npm --prefix client run lint`,
+  `npm --prefix client test`, and `npm --prefix client run build`. Known
+  dependency notes live in `docs/DEPENDENCIES.md`.
+- After any schema change: add a migration, run
+  `npm --prefix server run demo:verify`, then deploy. Never edit an applied
+  migration and never use `db push` against a database whose history matters.
 - Quarterly: rehearse a restore from a fresh dump, rotate `TICK_SECRET`,
   `JWT_SECRET` and webhook secrets, and review who has Render/Vercel/Neon
   access.
